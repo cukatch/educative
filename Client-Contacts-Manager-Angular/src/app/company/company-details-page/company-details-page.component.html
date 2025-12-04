@@ -1,7 +1,8 @@
 <app-company-detail
+  *ngIf="selectedCompany"
   [company]="selectedCompany"
-  (searchEvent)="searchEventHandler()"
-  (editEvent)="editCompanyHandler($event)"
-  (deleteEvent)="deleteCompanyHandler($event)"
-  (saveEvent)="saveCompanyHandler($event)"
+  (searchEvent)="onSearchClick()"
+  (editEvent)="onEditClick($event)"
+  (deleteEvent)="onDeleteClick($event)"
+  (saveEvent)="onSaveClick($event)"
 ></app-company-detail>

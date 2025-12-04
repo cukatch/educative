@@ -1,51 +1,93 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Company } from './company';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CompanyService {
-  private readonly companyAPIUrl = 'api/company';
+  private readonly companyAPIUrl = `${environment.apiUrl}/company`;
 
-  constructor(private httpClient: HttpClient) {}
+  constructor(private readonly httpClient: HttpClient) {}
 
-  // saves a new company to the in memory database
-  save(company: Company) {
-    const url = `${this.companyAPIUrl}`;
-    return this.httpClient.post(url, company);
+  /**
+   * Creates a new company
+   * @param company The company data to save
+   * @returns Observable of the created company
+   */
+  save(company: Company): Observable<Company> {
+    return this.httpClient.post<Company>(this.companyAPIUrl, company).pipe(
+      catchError((error) => this.handleError(error, 'Failed to save company'))
+    );
   }
 
-  // gets all the companies
-  getCompanyList(): Observable<Object> {
-    const url = `${this.companyAPIUrl}`;
-    return this.httpClient.get(url);
+  /**
+   * Retrieves all companies
+   * @returns Observable of company array
+   */
+  getCompanyList(): Observable<Company[]> {
+    return this.httpClient.get<Company[]>(this.companyAPIUrl).pipe(
+      catchError((error) => this.handleError(error, 'Failed to load companies'))
+    );
   }
 
-  // get a company by the ID
-  getCompanyByID(companyId: string): Observable<Object> {
-    const url = `${this.companyAPIUrl}/${companyId}`;
-    return this.httpClient.get(url);
+  /**
+   * Retrieves a company by its ID
+   * @param companyId The unique identifier of the company
+   * @returns Observable of the company
+   */
+  getCompanyByID(companyId: string): Observable<Company> {
+    return this.httpClient.get<Company>(`${this.companyAPIUrl}/${companyId}`).pipe(
+      catchError((error) => this.handleError(error, 'Failed to load company details'))
+    );
   }
 
-  // archive a client
-  deleteCompany(companyId: string): Observable<Object> {
-    const url = `${this.companyAPIUrl}/${companyId}`;
-    return this.httpClient.delete(url);
+  /**
+   * Deletes a company by its ID
+   * @param companyId The unique identifier of the company to delete
+   * @returns Observable of void
+   */
+  deleteCompany(companyId: string): Observable<void> {
+    return this.httpClient.delete<void>(`${this.companyAPIUrl}/${companyId}`).pipe(
+      catchError((error) => this.handleError(error, 'Failed to delete company'))
+    );
   }
 
-  // update a clients details
-  updateCompany(company: Company): Observable<Object> {
-    const url = `${this.companyAPIUrl}`;
-    return this.httpClient.put(url, company);
+  /**
+   * Updates an existing company
+   * @param company The company data to update
+   * @returns Observable of the updated company
+   */
+  updateCompany(company: Company): Observable<Company> {
+    return this.httpClient.put<Company>(this.companyAPIUrl, company).pipe(
+      catchError((error) => this.handleError(error, 'Failed to update company'))
+    );
   }
 
-  // search for a company by name
-  search(searchTerm: string): Observable<Object> {
-    searchTerm.trim();
-    const url = `${this.companyAPIUrl}`;
-    const searchOptions = searchTerm ? { params: new HttpParams().set('companyName', searchTerm) } : {};
-    return this.httpClient.get(url, searchOptions);
+  /**
+   * Searches for companies by name
+   * @param searchTerm The search term to filter companies
+   * @returns Observable of matching companies
+   */
+  search(searchTerm: string): Observable<Company[]> {
+    const trimmedTerm = searchTerm.trim();
+    const options = trimmedTerm ? { params: new HttpParams().set('companyName', trimmedTerm) } : {};
+    return this.httpClient.get<Company[]>(this.companyAPIUrl, options).pipe(
+      catchError((error) => this.handleError(error, 'Failed to search companies'))
+    );
+  }
+
+  /**
+   * Handles HTTP errors
+   * @param error The error object
+   * @param userMessage User-friendly error message
+   * @returns Observable that throws an error
+   */
+  private handleError(error: Error, userMessage: string): Observable<never> {
+    console.error(`${userMessage}:`, error);
+    return throwError(() => new Error(userMessage));
   }
 }

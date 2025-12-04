@@ -7,58 +7,57 @@ import { Client } from '../client';
   templateUrl: './client-form.component.html',
   styleUrls: ['./client-form.component.scss']
 })
+/**
+ * Form component for creating and editing client information
+ */
 export class ClientFormComponent {
-  // new FormGroup is defined here
   clientForm: FormGroup;
 
   @Input()
-  client: Client | any;
+  client?: Client;
 
   @Input()
-  edit = false;
+  isEditMode = false;
 
   @Output()
-  saveClientEvent: EventEmitter<Client> = new EventEmitter();
+  saveClient = new EventEmitter<Client>();
 
-  // creating new FormControls, with validation
-  firstname = new FormControl('', Validators.required);
-  lastname = new FormControl('', Validators.required);
-  email = new FormControl('', Validators.required);
-  telephoneNumber = new FormControl('');
-  companyName = new FormControl('', Validators.required);
+  private readonly firstnameControl = new FormControl('', Validators.required);
+  private readonly lastnameControl = new FormControl('', Validators.required);
+  private readonly emailControl = new FormControl('', [Validators.required, Validators.email]);
+  private readonly telephoneControl = new FormControl('');
+  private readonly companyNameControl = new FormControl('', Validators.required);
 
-  // in the constructor we create the a FormGroup and set the properties of
-  // the formGroup to the FormControls then set it to be the clientForm we use
-  // in the template.
-  constructor(fb: FormBuilder) {
-    this.clientForm = fb.group({
-      firstname: this.firstname,
-      lastname: this.lastname,
-      email: this.email,
-      telephoneNumber: this.telephoneNumber,
-      companyName: this.companyName
+  constructor(private readonly formBuilder: FormBuilder) {
+    this.clientForm = this.formBuilder.group({
+      firstname: this.firstnameControl,
+      lastname: this.lastnameControl,
+      email: this.emailControl,
+      telephoneNumber: this.telephoneControl,
+      companyName: this.companyNameControl
     });
   }
-  /*ngOnInit() {	
-    if (this.client) {	
-      console.log(this.client);	
-    }	
-  }	*/
 
-  // event called when form is submitted, displaying the output of the form
-  saveClient() {
-    this.saveClientEvent.emit(this.createClient(this.clientForm));
+  /**
+   * Handles form submission
+   */
+  onSubmit(): void {
+    if (this.clientForm.valid) {
+      this.saveClient.emit(this.buildClientFromForm());
+    }
   }
 
-  private createClient(form: FormGroup) {
-    const clientObject: Client = {
-      firstname: form.value.firstname,
-      lastname: form.value.lastname,
-      email: form.value.email,
-      telephoneNumber: form.value.telephoneNumber,
-      companyName: form.value.companyName
+  /**
+   * Creates a Client object from form values
+   */
+  private buildClientFromForm(): Client {
+    const formValue = this.clientForm.value;
+    return {
+      firstname: formValue.firstname,
+      lastname: formValue.lastname,
+      email: formValue.email,
+      telephoneNumber: formValue.telephoneNumber,
+      companyName: formValue.companyName
     };
-
-    return clientObject;
   }
 }

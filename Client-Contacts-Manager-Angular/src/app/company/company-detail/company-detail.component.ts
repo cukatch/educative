@@ -10,7 +10,7 @@ import { Company } from '../company';
 export class CompanyDetailComponent implements OnChanges {
   editView = false;
 
-  companyEditForm: FormGroup | any;
+  companyEditForm!: FormGroup;
 
   // creating new FormControls, with validation
   companyName = new FormControl('', Validators.required);
@@ -25,7 +25,7 @@ export class CompanyDetailComponent implements OnChanges {
   industry = new FormControl('')
 
   @Input()
-  company: Company | any;
+  company!: Company;
 
   @Output()
   searchEvent: EventEmitter<Company> = new EventEmitter();
@@ -54,9 +54,9 @@ export class CompanyDetailComponent implements OnChanges {
     });
   }
 
-  ngOnChanges(change: SimpleChanges) {
-    if(change['company'].currentValue !== undefined) {
-      this.populateForm(change['company'].currentValue)
+  ngOnChanges(change: SimpleChanges): void {
+    if (change['company']?.currentValue) {
+      this.populateForm(change['company'].currentValue);
     }
   }
 
@@ -81,18 +81,18 @@ export class CompanyDetailComponent implements OnChanges {
   }
 
   private populateForm(companyDetails: Company): void {
-    this.companyEditForm.get('contactEmail').setValue(companyDetails.contactEmail);
-    this.companyEditForm.get('addressOne').setValue(companyDetails.address1);
-    this.companyEditForm.get('addressTwo').setValue(companyDetails.address2);
-    this.companyEditForm.get('town').setValue(companyDetails.town);
-    this.companyEditForm.get('city').setValue(companyDetails.city);
-    this.companyEditForm.get('country').setValue(companyDetails.country);
-    this.companyEditForm.get('postCode').setValue(companyDetails.postcode);
-    this.companyEditForm.get('industry').setValue(companyDetails.industry);
-    this.companyEditForm.get('staffCount').setValue(companyDetails.staffCount);
+    this.companyEditForm.get('contactEmail')?.setValue(companyDetails.contactEmail);
+    this.companyEditForm.get('addressOne')?.setValue(companyDetails.address1);
+    this.companyEditForm.get('addressTwo')?.setValue(companyDetails.address2);
+    this.companyEditForm.get('town')?.setValue(companyDetails.town);
+    this.companyEditForm.get('city')?.setValue(companyDetails.city);
+    this.companyEditForm.get('country')?.setValue(companyDetails.country);
+    this.companyEditForm.get('postCode')?.setValue(companyDetails.postcode);
+    this.companyEditForm.get('industry')?.setValue(companyDetails.industry);
+    this.companyEditForm.get('staffCount')?.setValue(companyDetails.staffCount);
   }
 
-  private createCompanyObject(form: FormGroup) {
+  private createCompanyObject(form: FormGroup): Company {
     const companyObject: Company = {
       id: this.company.id,
       companyName: this.company.companyName,

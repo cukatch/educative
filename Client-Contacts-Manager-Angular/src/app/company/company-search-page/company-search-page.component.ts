@@ -8,31 +8,31 @@ import { Company } from '../company';
   styleUrls: ['./company-search-page.component.scss']
 })
 export class CompanySearchPageComponent implements OnInit {
-  companyList: Company[] | any;
+  companyList: Company[] = [];
 
-  constructor(private companyService: CompanyService) {}
+  constructor(private readonly companyService: CompanyService) {}
 
   ngOnInit(): void {
-    this.loadCompanyList();
+    this.loadAllCompanies();
   }
 
-  searchCompanyHandler(term : any): void {
-    if (term) {
-      this.searchCompany(term);
+  onSearch(searchTerm: string): void {
+    if (searchTerm) {
+      this.searchCompaniesByName(searchTerm);
     } else {
-      this.loadCompanyList();
+      this.loadAllCompanies();
     }
   }
 
-  private loadCompanyList(): void {
-    this.companyService.getCompanyList().subscribe((result: Company[] | any) => {
-      this.companyList = result;
+  private loadAllCompanies(): void {
+    this.companyService.getCompanyList().subscribe((companies: Company[]) => {
+      this.companyList = companies;
     });
   }
 
-  private searchCompany(term : any): void {
-    this.companyService.search(term).subscribe((results: Company[] | any) => {
-      this.companyList = results;
+  private searchCompaniesByName(searchTerm: string): void {
+    this.companyService.search(searchTerm).subscribe((companies: Company[]) => {
+      this.companyList = companies;
     });
   }
 }

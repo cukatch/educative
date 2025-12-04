@@ -12,70 +12,76 @@ import { Company } from '../company';
   templateUrl: './company-form.component.html',
   styleUrls: ['./company-form.component.scss']
 })
+/**
+ * Form component for creating and editing company information
+ */
 export class CompanyFormComponent implements OnInit {
-  // new FormGroup for the company form
   companyForm: FormGroup;
 
   @Input()
-  company: Company | any;
+  company?: Company;
 
   @Input()
-  edit = false;
+  isEditMode = false;
 
   @Output()
-  saveCompanyEvent: EventEmitter<Company> = new EventEmitter();
+  saveCompany = new EventEmitter<Company>();
 
-  // new FormControls and validators
-  companyName = new FormControl('', Validators.required);
-  addressOne = new FormControl('', Validators.required);
-  addressTwo = new FormControl('');
-  town = new FormControl('', Validators.required);
-  city = new FormControl('', Validators.required);
-  postCode = new FormControl('', Validators.required);
-  country = new FormControl('');
-  contactEmail = new FormControl('', Validators.required);
-  staffCount = new FormControl('');
-  industry = new FormControl('')
+  private readonly companyNameControl = new FormControl('', Validators.required);
+  private readonly addressOneControl = new FormControl('', Validators.required);
+  private readonly addressTwoControl = new FormControl('');
+  private readonly townControl = new FormControl('', Validators.required);
+  private readonly cityControl = new FormControl('', Validators.required);
+  private readonly postCodeControl = new FormControl('', Validators.required);
+  private readonly countryControl = new FormControl('');
+  private readonly contactEmailControl = new FormControl('', [Validators.required, Validators.email]);
+  private readonly staffCountControl = new FormControl('');
+  private readonly industryControl = new FormControl('');
 
-  constructor(fb: FormBuilder) {
-    this.companyForm = fb.group({
-      companyName: this.companyName,
-      addressOne: this.addressOne,
-      addressTwo: this.addressTwo,
-      town: this.town,
-      city: this.city,
-      postCode: this.postCode,
-      country: this.country,
-      contactEmail: this.contactEmail,
-      staffCount: this.staffCount,
-      industry: this.industry
+  constructor(private readonly formBuilder: FormBuilder) {
+    this.companyForm = this.formBuilder.group({
+      companyName: this.companyNameControl,
+      addressOne: this.addressOneControl,
+      addressTwo: this.addressTwoControl,
+      town: this.townControl,
+      city: this.cityControl,
+      postCode: this.postCodeControl,
+      country: this.countryControl,
+      contactEmail: this.contactEmailControl,
+      staffCount: this.staffCountControl,
+      industry: this.industryControl
     });
-
   }
-  ngOnInit() {
-    if (this.company) {
-      console.log(this.company);
+
+  ngOnInit(): void {
+    // Component initialized
+  }
+
+  /**
+   * Handles form submission
+   */
+  onSubmit(): void {
+    if (this.companyForm.valid) {
+      this.saveCompany.emit(this.buildCompanyFromForm());
     }
   }
 
-  saveCompany() {
-    this.saveCompanyEvent.emit(this.createCompany(this.companyForm));
-  }
-
-  private createCompany(form: FormGroup) {
-    const companyObject: Company = {
-      companyName: form.value.companyName,
-      address1: form.value.addressOne,
-      address2: form.value.addressTwo,
-      town: form.value.town,
-      city: form.value.city,
-      postcode: form.value.postCode,
-      country: form.value.country,
-      contactEmail: form.value.contactEmail,
-      staffCount: form.value.staffCount,
-      industry: form.value.industry
+  /**
+   * Creates a Company object from form values
+   */
+  private buildCompanyFromForm(): Company {
+    const formValue = this.companyForm.value;
+    return {
+      companyName: formValue.companyName,
+      address1: formValue.addressOne,
+      address2: formValue.addressTwo,
+      town: formValue.town,
+      city: formValue.city,
+      postcode: formValue.postCode,
+      country: formValue.country,
+      contactEmail: formValue.contactEmail,
+      staffCount: formValue.staffCount,
+      industry: formValue.industry
     };
-
-    return companyObject;
   }
 }

@@ -73,10 +73,10 @@ export class ClientDetailComponent implements OnInit, OnChanges {
   }
 
   private populateForm(clientDetails: Client): void {
-    this.clientEditForm.get('firstname').setValue(clientDetails.firstname)
-    this.clientEditForm.get('lastname').setValue(clientDetails.lastname)
-    this.clientEditForm.get('email').setValue(clientDetails.email)
-    this.clientEditForm.get('telephoneNumber').setValue(clientDetails.telephoneNumber)
+    this.clientEditForm.get('firstname')?.setValue(clientDetails.firstname);
+    this.clientEditForm.get('lastname')?.setValue(clientDetails.lastname);
+    this.clientEditForm.get('email')?.setValue(clientDetails.email);
+    this.clientEditForm.get('telephoneNumber')?.setValue(clientDetails.telephoneNumber);
   }
 
 

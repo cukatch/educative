@@ -10,20 +10,31 @@ import { Router } from '@angular/router';
   providers: [ClientService]
 })
 export class ClientPageComponent implements OnInit {
-  clientList: Client[] | any;
+  clientList: Client[] = [];
 
-  constructor(private clientService: ClientService, private router: Router) {}
+  constructor(
+    private readonly clientService: ClientService,
+    private readonly router: Router
+  ) {}
 
-  ngOnInit() {
-    this.clientService.getClients().subscribe((res: Client[] | any) => {
-      this.clientList = res;
+  ngOnInit(): void {
+    this.loadAllClients();
+  }
+
+  onSaveClient(client: Client): void {
+    this.clientService.save(client).subscribe((savedClient: Client) => {
+      this.clientList.push(savedClient);
+      this.navigateToSearchPage();
     });
   }
 
-  saveClient(clientDetails: Client ) {
-    this.clientService.save(clientDetails).subscribe((client: Client | any) => {
-      this.clientList.push(client);
-      this.router.navigateByUrl('/clients/search');
+  private loadAllClients(): void {
+    this.clientService.getClients().subscribe((clients: Client[]) => {
+      this.clientList = clients;
     });
+  }
+
+  private navigateToSearchPage(): void {
+    this.router.navigateByUrl('/clients/search');
   }
 }

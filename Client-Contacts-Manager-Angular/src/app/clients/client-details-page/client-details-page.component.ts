@@ -1,50 +1,68 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ClientService } from '../client.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Client } from '../client';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-client-details-page',
   templateUrl: './client-details-page.component.html',
   styleUrls: ['./client-details-page.component.scss']
 })
-export class ClientDetailsPageComponent implements OnInit {
-  selectedClient: Client | any;
+export class ClientDetailsPageComponent implements OnInit, OnDestroy {
+  selectedClient?: Client;
+  private readonly destroy$ = new Subject<void>();
 
   constructor(
-    private clientService: ClientService,
-    private route: ActivatedRoute,
-    private router: Router
+    private readonly clientService: ClientService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router
   ) {}
 
   ngOnInit(): void {
-    const clientID : any = this.route.snapshot.paramMap.get('id');
-    this.clientService.getClientByID(clientID).subscribe((res: Client |any) => {
-      this.selectedClient = res;
-    });
+    const clientID = this.route.snapshot.paramMap.get('id');
+    if (clientID) {
+      this.clientService.getClientByID(clientID)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((res: Client) => {
+          this.selectedClient = res;
+        });
+    }
   }
 
-  searchEventHandler(): void {
-    this.backToSearchPage();
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
-  editEventHandler(client: Client): void {
-    this.router.navigateByUrl('/clients/edit/' + client.id);
+  onSearchClick(): void {
+    this.navigateToSearchPage();
   }
 
-  deleteClientHandler(client: Client | any): void {
-    this.clientService.deleteClient(client.id).subscribe(() => {
-      this.backToSearchPage();
-    });
+  onEditClick(client: Client): void {
+    this.router.navigateByUrl(`/clients/edit/${client.id}`);
   }
 
-  saveClientHandler(client: Client): void {
-    this.clientService.updateClient(client).subscribe(() => {
-      this.backToSearchPage();
-    });
+  onDeleteClick(client: Client): void {
+    if (client.id) {
+      this.clientService.deleteClient(client.id)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe(() => {
+          this.navigateToSearchPage();
+        });
+    }
   }
 
-  private backToSearchPage(): void {
+  onSaveClick(client: Client): void {
+    this.clientService.updateClient(client)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.navigateToSearchPage();
+      });
+  }
+
+  private navigateToSearchPage(): void {
     this.router.navigateByUrl('/clients/search');
   }
 }

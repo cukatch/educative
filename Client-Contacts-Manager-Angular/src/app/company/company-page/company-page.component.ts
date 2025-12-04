@@ -9,21 +9,31 @@ import { Company } from "../company";
     styleUrls: ['./company-page.component.scss']
 })
 export class CompanyPageComponent implements OnInit {
-    companyList: Company[] | any;
+  companyList: Company[] = [];
 
-    constructor(private companyService: CompanyService, private router: Router) { }
+  constructor(
+    private readonly companyService: CompanyService,
+    private readonly router: Router
+  ) {}
 
-    ngOnInit() {
-        this.companyService.getCompanyList().subscribe((res: Company[] | any) => {
-            this.companyList = res;
-        })
-    }
+  ngOnInit(): void {
+    this.loadAllCompanies();
+  }
 
-    saveCompany(companyDetails: Company) {
-        this.companyService.save(companyDetails).subscribe((company: Company | any) => {
-            this.companyList.push(company);
-            this.router.navigateByUrl('/company/search');
+  onSaveCompany(company: Company): void {
+    this.companyService.save(company).subscribe((savedCompany: Company) => {
+      this.companyList.push(savedCompany);
+      this.navigateToSearchPage();
+    });
+  }
 
-        })
-    }
+  private loadAllCompanies(): void {
+    this.companyService.getCompanyList().subscribe((companies: Company[]) => {
+      this.companyList = companies;
+    });
+  }
+
+  private navigateToSearchPage(): void {
+    this.router.navigateByUrl('/company/search');
+  }
 }

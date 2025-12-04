@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ClientService } from '../client.service';
+import { Client } from '../client';
 
 @Component({
   selector: 'app-client-search-page',
@@ -7,32 +8,31 @@ import { ClientService } from '../client.service';
   styleUrls: ['./client-search-page.component.scss']
 })
 export class ClientSearchPageComponent implements OnInit {
-  clientList: any;
+  clientList: Client[] = [];
 
-  constructor(private clientService: ClientService) {
-  }
+  constructor(private readonly clientService: ClientService) {}
 
   ngOnInit(): void {
-    this.loadClientList();
+    this.loadAllClients();
   }
 
-  searchEventHandler(searchTerm: any): void {
+  onSearch(searchTerm: string): void {
     if (searchTerm) {
-      this.searchClients(searchTerm);
+      this.searchClientsByName(searchTerm);
     } else {
-      this.loadClientList();
+      this.loadAllClients();
     }
   }
 
-  private loadClientList(): void {
-    this.clientService.getClients().subscribe((result: any) => {
-      this.clientList = result;
+  private loadAllClients(): void {
+    this.clientService.getClients().subscribe((clients: Client[]) => {
+      this.clientList = clients;
     });
   }
 
-  private searchClients(searchTerm: string): void {
-    this.clientService.search(searchTerm).subscribe((res: any) => {
-      this.clientList = res;
+  private searchClientsByName(searchTerm: string): void {
+    this.clientService.search(searchTerm).subscribe((clients: Client[]) => {
+      this.clientList = clients;
     });
   }
 }

@@ -9,11 +9,11 @@ import { Router } from '@angular/router';
 })
 export class ClientListComponent {
   @Input()
-  clients: any;
+  clients: Client[] = [];
 
-  constructor(private router: Router) {}
+  constructor(private readonly router: Router) {}
 
-  viewClientDetails(client: Client) {
+  viewClientDetails(client: Client): void {
     this.router.navigateByUrl('/clients/details/' + client.id);
   }
 }
